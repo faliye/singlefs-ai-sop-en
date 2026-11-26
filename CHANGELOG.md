@@ -4,6 +4,20 @@ Version history for the rules and the gate. `CLAUDE.md` and `rules/*.md` keep no
 history sections (design-doc-discipline); history lives here. For per-change
 detail see `git log` — commit messages are the change notes.
 
+## 0.0.77 — 2026-11-26
+
+**A full-repository `doc-lint.sh` run on a large kb drops from 616 s to 42 s; two false hits are fixed (numbers inside inline backticks, and short names that contain another number); the session checks around compaction gain the before-compaction half.**
+
+Rules:
+- `kb-discipline.md` item 5: two new bullets: a number inside inline backticks counts as a citation only when it is the last word of that span, with its short name after the closing backtick, and a number in the middle of a span (a path, a verbatim quotation) is not judged; when a registered short name contains another number, the citation may give that inner number a short name or not.
+- `communication-discipline.md` "Checks after session start and after compaction": the hook runs on PreCompact and SessionStart; before compaction it writes one sentence into the summary instructions saying the summary is written in this package's language; the alignment prompt after compaction opens with a paragraph of its own requiring this package's language from the very next reply.
+
+Scripts and gates:
+- `doc-lint.sh`: the segment "references to undefined invariant numbers" goes from one grep per line to two awk passes, cutting single-thread time to a quarter; the per-file checks are split into consecutive chunks run in parallel (default `nproc`, at most 32, `DOC_LINT_JOBS=1` for single-thread) with output byte-identical to the single-thread run; the number comparison strips the inner "number（short name）" parentheses from a short name before comparing, and numbers in the middle of an inline backtick span are not judged.
+- `doc-lint-fix-names.py`: a number in the middle of a backtick span is no longer listed as unfixable, in line with `doc-lint.sh`.
+- `fixtures/doc-lint/`: new samples `nestedname` (short name containing a number, number mid-backtick: passes) and `backtickend` (bare number ending a backtick span: red).
+- `claude-hooks/session-checks.sh`, `session-checks.py`: new PreCompact path and the prompts before and after compaction; the sample settings in `selftest-repository-gates.sh` register PreCompact.
+
 ## 0.0.76 — 2026-11-22
 
 **A new rule "A code file is at most 2000 lines", blocked before the write by the hook `code-length-guard.sh` and backstopped before commit by the gate stage "代码文件长度"; `naming-lint` fixes a false hit on the byte-string prefix.**

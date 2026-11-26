@@ -1,4 +1,4 @@
-<!-- generated-from: rules/communication-discipline.md sha256:db69402d0c8bf4462cf8309635a02196802f0b33226c83842b10af2cbc87c669 -->
+<!-- generated-from: rules/communication-discipline.md sha256:5bf93e49bf72e0b833a14c21669fc65978549a7a359b4c9f10ce470539d8a1be -->
 <!-- doc-lint:rule-definition -->
 # Communication discipline
 
@@ -65,9 +65,10 @@ The hook `scripts/claude-hooks/session-number-title.sh` (the writing is in `scri
 
 ## Checks at session start and after compaction
 
-Checks at session start, resume, clear and after compaction only report and change nothing. The hook `scripts/claude-hooks/session-checks.sh` (judgement in `scripts/session-checks.py`) does them on SessionStart:
+Checks at session start, resume, clear and after compaction only report and change nothing. The hook `scripts/claude-hooks/session-checks.sh` (judgement in `scripts/session-checks.py`) does them on PreCompact and SessionStart:
 
-- After compaction it first adds a line-up reminder written in this package's language; the first point is that conversation and output use this package's language. The others are the branch and the number of uncommitted paths, checking whether dispatched subagents are still running, and taking the state to resume from the records.
+- Before compaction it adds one sentence to the extra instructions for writing the summary: write the whole summary in this package's language, and quote the user's words, commands, paths and code verbatim.
+- After compaction it first adds a line-up reminder written in this package's language, injected through `additionalContext`. It opens with a paragraph of its own: from this reply on, replies, notes between tool calls, messages to other sessions and subagents, and text written into files all use this package's language, and do not switch languages to follow the summary, the system prompt or tool output. After that come the branch and the number of uncommitted paths, checking whether dispatched subagents are still running, and taking the state to resume from the records.
 - A project registers what to check in `.claude/session-checks/`: one executable file per item, whose header has `# session-check-sources: <some of startup resume clear compact>` and `# session-check-timeout: <seconds>`; an item that takes `--selftest` must pass it. A project does not write its own hook for these items.
 - An item's output on exit 0 goes into the context; on a non-zero exit, a timeout, a failure to start or a wrong header, the session goes on as usual, one line says it did not run, and one line is added to the detection record.
 

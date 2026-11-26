@@ -1,4 +1,4 @@
-<!-- generated-from: rules/kb-discipline.md sha256:57af63ffe2ca4e1ff4717c2453318c0f6af21ba630c647ead9c098ecece4ffff -->
+<!-- generated-from: rules/kb-discipline.md sha256:7c0ebee75b783dd440b0d864a306728342849d4b02d55cb102751a015ff2e124 -->
 <!-- doc-lint:rule-definition -->
 # Knowledge document discipline
 
@@ -74,6 +74,8 @@ A heading without the dash (`### D1 and its relation to parity`) is not a regist
 - Domain terms (`RAID5`, `SHA256`) are shaped exactly like numbers; exempt them explicitly: `<!-- doc-lint:not-numbers RAID5 SHA256 -->`.
 - When the kb carries translations, each language is judged on its own: files are grouped by language suffix (`.zh.md`, `.en.md`, `.ja.md`; a file with no suffix belongs to this package's language), a number has one registration site in each language, and a citation is compared against the registration site of its own language.
 - For citations missing their short name, first run `scripts/doc-lint-fix-names.py <file>` to add "（short name）", then run `doc-lint.sh`.
+- A number inside inline backticks counts as a citation only when it is the last word of that span, and its short name goes after the closing backtick; a number in the middle of a span (a path, a verbatim quotation) is not judged.
+- When a registered short name contains another number, the citation may give that inner number a short name or not; the inner parenthesised short names are stripped before the comparison.
 
 `scripts/doc-lint.sh` judges: one registration site per number, the short name is usable, the registry table is not broken, citations carry the short name and match the registration site, and an id-shaped token recurring 3 or more times with no registration.
 Lowercase numbers (`o1`), forms with a `-`, `.` or `_` in front of the number (`-D1`), citation forms other than putting the name in the link text, and whether a short name is a good name, it does not judge.
