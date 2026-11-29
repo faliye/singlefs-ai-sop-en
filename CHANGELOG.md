@@ -4,6 +4,21 @@ Version history for the rules and the gate. `CLAUDE.md` and `rules/*.md` keep no
 history sections (design-doc-discipline); history lives here. For per-change
 detail see `git log` — commit messages are the change notes.
 
+## 0.0.78 — 2026-11-30
+
+**A stopped session is taken off other sessions' session list and returns when the user types directly, done by the new hook `halt-registration.sh`; after stopping, a message from another session gets only the line 「已经终止，残留任务你接受」; doc-lint, hooks-registered and selftest get faster.**
+
+Skills:
+- `skills/halt/SKILL.md`: step 2 now answers a message from another session with one SendMessage carrying 「已经终止，残留任务你接受」 and a reply of that line only; messages from sub-agents or the task service and completion notices from background tasks get that line as the reply and no tool call; a new section "Session list" points to `halt-registration.sh`.
+
+Scripts and gates:
+- `halt-registration.py` (new) and `claude-hooks/halt-registration.sh` (new): on UserPromptSubmit and PreToolUse for Skill. When the halt skill is called or `/halt` is typed, the session's registration in `$CLAUDE_CONFIG_DIR/sessions` is moved to `halted-sessions/` as a backup; on direct user input it is moved back, while messages from other sessions and task notices do not count; when the process has exited, procStart does not match, or the registration was already written back, only the backup is removed. Never exits 2.
+- `doc-lint.sh`: per-file checks are dispatched in chunks cut by byte size, with the job count the smaller of `nproc` and the cgroup CPU quota; each file is read once for the history section, fences, body and date lines; today and the lower bound for date checks are computed once; new break switch `worker-exit`.
+- `lib.sh`: new `date_range_reason`, which checks a date range without starting a process.
+- `hooks-registered.sh`: with `HOOKS_REGISTERED_SELFTEST_CACHE` set, hook self-tests are cached by content hash and `--prime-selftest-cache` warms the cache; for `selftest.sh` only.
+- `selftest.sh`: parallel fixtures wait only for their own pids; cases in the gate-verdict section are dispatched first and judged later, with cases sharing a directory run serially per `scripted_shared_directories`; two new cases for halt-registration. The sample settings in `selftest-repository-gates.sh` register halt-registration.
+- `preflight-lint.py`: `halt-registration.py` added to the list of scripts that load `break-switch-selftest.py`.
+
 ## 0.0.77 — 2026-11-26
 
 **A full-repository `doc-lint.sh` run on a large kb drops from 616 s to 42 s; two false hits are fixed (numbers inside inline backticks, and short names that contain another number); the session checks around compaction gain the before-compaction half.**
