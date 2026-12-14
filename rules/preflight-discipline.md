@@ -1,4 +1,4 @@
-<!-- generated-from: rules/preflight-discipline.md sha256:38e3dce9186c0d70ab8a78f96f4876ef9de5fc069635c047a5e0106d4e7ad3cb -->
+<!-- generated-from: rules/preflight-discipline.md sha256:e54fc6e5967e267e543072cb98e0d6f22a7871711c54a3e775d665eb72a278de -->
 <!-- doc-lint:rule-definition -->
 # Admission and run conditions: decide whether it may run, then run it
 
@@ -6,7 +6,7 @@
 
 This covers these places: this package's `install.sh` and `scripts/` (including `scripts/claude-hooks/` and `scripts/githooks/`),
 the project's registered gate-stage directory (default `.claude/gate.d/`), and the directories the project registers in `.claude/preflight-dirs` — what gets registered are the heavy places whose rerun is decided by their inputs:
-register wherever the experiment scripts and the source files of experiment binaries live. The project's registered hooks directory (default `.claude/hooks/`), `.claude/scripts/` and other light scripts do not declare admission and run conditions. Each directory counts only its own level; register a subdirectory on a line of its own.
+register wherever the experiment scripts and the source files of experiment binaries live. The project's registered hooks directory (default `.claude/hooks/`), `.claude/scripts/` and other light scripts do not declare admission and run conditions. Each directory counts only its own level; register a subdirectory on a line of its own. A Rust apparatus split into `<name>/main.rs` under a registered directory: `main.rs` counts as a script of that level, the other module files in the same directory do not.
 `.claude/preflight-dirs` has one `<directory>  # what lives there` per line; a project without experiments still creates the file, with one comment line saying so.
 
 A project moving its gate stages or hooks out of `.claude/` registers a file for each: the gate-stage directory in `.claude/gate-directory` at the project root,

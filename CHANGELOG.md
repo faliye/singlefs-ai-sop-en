@@ -4,6 +4,35 @@ Version history for the rules and the gate. `CLAUDE.md` and `rules/*.md` keep no
 history sections (design-doc-discipline); history lives here. For per-change
 detail see `git log` — commit messages are the change notes.
 
+## 0.0.79 — 2026-12-14
+
+**Two new communication rules, "Replies and messages are written in the package's language" and "Relaying someone else's conclusion carries its source"; "Verify a guess before answering" now also covers assertions about the current state and duration estimates; a hand-typed command that judges by the exit code of a pipeline ending in `tail`, `head` or `sed` is refused before it runs; doc-lint no longer judges words quoted in 「」 in `.md` files outside kb and the rule texts; hooks can be dispatched through a project's combined entry.**
+
+Rules:
+- `communication-discipline.md` "Verify a guess before answering": a sentence asserting the current state carries its source on the same line, a sentence estimating how long something still takes carries what it was computed from, and what cannot be given carries `未验证：`; judged by `courtesy-phrase-check.sh` with `ASSERTION_PHRASES`, `ASSERTION_EVIDENCE`, `DURATION_ESTIMATE` and `DURATION_BASIS`.
+- `communication-discipline.md`: new section "Replies and messages are written in the package's language": replies, remarks between tool calls, prompts to subagents and messages to other sessions are written in the package's language; `courtesy-phrase-check.sh` judges at stop and before every tool call, `borrowed-convention-guard.sh` before a subagent is dispatched and before SendMessage, both by `other_language_lines` in `package-family.py`.
+- `communication-discipline.md`: new section "Relaying someone else's conclusion carries its source": relaying a subagent's or another session's conclusion states the source in the same sentence, and the user's words are quoted verbatim in 「」; judged by `borrowed-convention-guard.sh` with `RELAY_PHRASES` and `USER_RELAY_PHRASES`.
+- `command-safety.md` "The exit code of a pipeline is not the one you want": commands typed by hand are refused before they run by `pattern-process-guard.sh`, by `PIPE_INTO_RELAY_FILTER` in `pattern-process.py`; a command containing `pipefail` or `PIPESTATUS` is not judged.
+- `writing-discipline.md`, `design-doc-discipline.md`: in `.md` files outside kb and the rule texts, words copied verbatim inside 「」 are not judged by doc-lint.
+- `preflight-discipline.md`: a Rust harness split into `<name>/main.rs` under a registered directory counts its `main.rs` as a script of that level; the other module files beside it do not count.
+
+Scripts and gate:
+- `pattern-process.py` (new): the judging of `pattern-process-guard.sh` moves here; the hook only forwards the hook JSON and carries the selftest, and a project that merges several hooks into one entry can import it directly; new judging of the exit code of a pipeline's last stage, break switch `no-pipe-exit`, 12 new fixtures (`fixtures/pattern-process-guard/pipe*`); the judging branch of the hook sources only `preflight.sh`.
+- `courtesy-phrase.py`, `claude-hooks/courtesy-phrase-check.sh`: adds assertions about the current state, duration estimates and the language check; the hook is now also on PreToolUse (matcher `*`), header `# hook-events: Stop SubagentStop PreToolUse`. **Projects that installed the package must add this PreToolUse registration to `.claude/settings.json`**; the form is in the hook's header.
+- `borrowed-convention.py`: adds judging of relayed conclusions and of language.
+- `package-family.py`: adds `other_language_lines` and `language_name`.
+- `session-transcript.py`: adds `lines_from_end` (reads backwards from the end of the file) and `current_turn_assistant_texts` (the replies and remarks after the most recent user prompt).
+- `hooks-registered.sh`: understands sub-checks dispatched by a combined entry (the sub-check writes `# hook-dispatched-by:`, the entry writes `# hook-dispatches:`); a sub-check counts as registered only when the entry is registered, names it, and is hooked on every event it declares; when a project entry names a hook from the installed copy, the entry's registrations count as that hook's; new break switches `dispatch-unchecked`, `package-dispatch-ignored`, `own-registrations-ignored`.
+- `stage-selftest.sh`: `--item <stage>:<sample>` feeds only the named samples, `--list-items` lists the samples that can be named; new break switches `item-sample-feeds-whole-stage`, `item-sample-name-unchecked`.
+- `lib.sh`: adds `worktree_unchanged_since`, so a long stage started outside `gate.sh` can also compare the work-tree fingerprint at start and end; `gate.sh`'s stage "work tree did not change during the run" now uses it and lists each changed file when red.
+- `doc-lint.sh`: in `.md` files outside kb and the rule texts, words inside 「」 are not compared against the history-statement and style word lists; break switch `quote-blind`, fixtures `quotedok` and `quotedred`.
+- `preflight-lint.py`: `<name>/main.rs` under a registered directory is judged as a script; break switch `split-rust-entries`, fixtures `split-rust-main` and `split-rust-main-green`.
+- `preflight.py`: the display path is not computed when all conditions hold, saving two git calls each time.
+- `root-entries.py`: adds `judge_hook_input` for a combined entry to call in the same process; does not load `gate-overlap.py` when the Bash command does not mention the registry's file name. The judging branch of `root-entry-guard.sh` sources only `preflight.sh`.
+- `break-switch-selftest.py`: the selftests of all switches start together and are collected one by one in switch-table order; a mismatch in the number collected turns the whole check red.
+- `proc.py`: the outer hard timeout of the wait-timeout item in the selftest drops from 10 seconds to 3.
+- `selftest.sh`, `selftest-repository-gates.sh`: cases for all of the above and must-be-red cases for the break switches; the sample settings add the PreToolUse registration of courtesy-phrase-check.
+
 ## 0.0.78 — 2026-11-30
 
 **A stopped session is taken off other sessions' session list and returns when the user types directly, done by the new hook `halt-registration.sh`; after stopping, a message from another session gets only the line 「已经终止，残留任务你接受」; doc-lint, hooks-registered and selftest get faster.**

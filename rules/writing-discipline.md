@@ -1,4 +1,4 @@
-<!-- generated-from: rules/writing-discipline.md sha256:495897761644fd7524735650de56e8d7a46027abe927bf06a3a7f8d092867192 -->
+<!-- generated-from: rules/writing-discipline.md sha256:8cb52d3f76b6f38d9c9bf7034289e8ce185ecc20d79fa7b69ba3e24ad1ff7a53 -->
 <!-- doc-lint:rule-definition -->
 # Writing discipline
 
@@ -49,7 +49,7 @@ Labels that a `.md` file declares itself with `<!-- doc-lint:not-numbers … -->
 
 | Who judges | What |
 |---|---|
-| `scripts/doc-lint.sh` | The fixed phrasings in a word list (the common padding and archaic constructions); a hit turns red and suggests the replacement. The rules proper are checked the same way: in a file whose head carries `<!-- doc-lint:rule-definition -->`, only the examples quoted in backticks and 「」 are exempt; the body is checked as usual |
+| `scripts/doc-lint.sh` | The fixed phrasings in a word list (the common padding and archaic constructions); a hit turns red and suggests the replacement. The rules proper are checked the same way: in a file whose head carries `<!-- doc-lint:rule-definition -->`, only the examples quoted in backticks and 「」 are exempt; the body is checked as usual. In `.md` files outside the kb and the rule texts, words quoted verbatim inside 「」 are not checked |
 | The gate stage "代号" (`scripts/code-name-lint.py`) | In the `.md` lines added relative to the diff base, two shapes of code name (digits followed by one lowercase letter, optionally followed by `-<letters or digits>`; two uppercase letters followed by two digits) and `⇒` (table rows and anything inside backticks are not judged); lines already present at the base are not swept; a code name inside backticks, fences, HTML comments, link targets or web addresses is not judged, nor are references to numbered steps such as "step 1b" |
 
 The word list is Chinese only; in the English and Japanese repositories the word-list item reports unimplemented explicitly.

@@ -1,4 +1,4 @@
-<!-- generated-from: rules/command-safety.md sha256:dbfa4f6060a6fb598183bda793dc8b1c74183a0284fa2bcdfd8047bdb51c33b3 -->
+<!-- generated-from: rules/command-safety.md sha256:7ce4364156a7f4f5b936b55793975885f391bd0b9675d24afb0263cd976c9aef -->
 <!-- doc-lint:rule-definition -->
 # Process and command discipline
 
@@ -83,6 +83,8 @@ Judged by `scripts/shell-lint.sh`.
 To judge the earlier stage, use `${PIPESTATUS[0]}`, or capture the output into a variable or file first, then check the exit code before doing anything with it.
 
 S7 in `scripts/shell-lint.sh` judges: in a script that sets `pipefail`, a pipeline ending in `grep -q`. The fix: capture into a variable first, then `grep -q pattern <<<"$variable"`.
+
+Commands typed by hand are refused before they run by the hook `scripts/claude-hooks/pattern-process-guard.sh`: a pipeline whose last stage is a command that only passes output through, such as `tail`, `head` or `sed`, followed by `&&`, `||` or `; … $?` (the criterion is `PIPE_INTO_RELAY_FILTER` in `scripts/pattern-process.py`); a command that contains `pipefail` or `PIPESTATUS` is not judged.
 
 ## Test images always go in a temporary directory
 

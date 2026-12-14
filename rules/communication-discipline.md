@@ -1,4 +1,4 @@
-<!-- generated-from: rules/communication-discipline.md sha256:5bf93e49bf72e0b833a14c21669fc65978549a7a359b4c9f10ce470539d8a1be -->
+<!-- generated-from: rules/communication-discipline.md sha256:b6e90dd83a3b08508f21e59552db70b4f96920e8749cf7a4aba9cf9256a3adec -->
 <!-- doc-lint:rule-definition -->
 # Communication discipline
 
@@ -21,8 +21,28 @@ When a reply contains the wording of a guess ("可能是", "应该是", "大概"
 2. Rewrite that sentence as the verified conclusion, with its evidence (the path, the command and its output).
 3. What cannot be verified (it needs information from the user, or it is about something that has not happened yet) carries `未验证：<why it cannot be verified>` on the same line, with a reason of at least 4 characters.
 
-The stop hook `scripts/claude-hooks/courtesy-phrase-check.sh` judges this: when the last reply of the turn contains a phrase from the word list (`SPECULATION_PHRASES`) and the same line does not carry `未验证：`, it blocks the stop and requires the reply to be rewritten after verifying. Anything inside backticks, 「」, quotation marks or a code block is not judged. The word list is Chinese only.
-Whether the verification was actually done, and whether the reason after `未验证：` holds, is left to review.
+A sentence that asserts the current state ("没实现", "不存在", "已经没有", "卡死", "每条都要" and the like; in English: "not implemented", "no longer exists", "stuck", "every one has to") and a sentence that estimates how long something still takes ("还要 3 小时", "预计两天"; in English: "another 3 hours", "expected two days") carry their basis on the same line:
+an assertion carries its source (a command or `path:line` in backticks, the original words in 「」, an exit code), an estimate carries what it was computed from (how much has run, how long it took, how long each item takes). What cannot be given carries `未验证：` as in step 3.
+
+The stop hook `scripts/claude-hooks/courtesy-phrase-check.sh` judges this: when the last reply of the turn contains a phrase from the word list (`SPECULATION_PHRASES`) and the same line does not carry `未验证：`, it blocks the stop and requires the reply to be rewritten after verifying;
+an assertion phrase (`ASSERTION_PHRASES`) with no source on the same line (`ASSERTION_EVIDENCE`), or a duration estimate (`DURATION_ESTIMATE`) with no basis on the same line (`DURATION_BASIS`), and neither carrying `未验证：`, is blocked the same way. Anything inside backticks, 「」, quotation marks or a code block is not judged. The word lists are Chinese only.
+Whether the verification was actually done, whether the source matches the sentence, and whether the reason after `未验证：` holds, is left to review.
+
+## Replies and messages are written in the package's language
+
+Replies to the user, the remarks between tool calls, prompts dispatched to subagents and messages sent to other sessions are all written in the package's language. Foreign original text copied verbatim (errors, logs, titles in another language) goes in a code block, backticks or 「」.
+
+- The hook `scripts/claude-hooks/courtesy-phrase-check.sh` judges, at stop, the last reply and the remarks of the turn (after the most recent user prompt); before every tool call it judges the remarks of the turn already recorded, and refuses that call when one is in another language. The remark right before the call is judged only at the next call; the same line is blocked only once.
+- The hook `scripts/claude-hooks/borrowed-convention-guard.sh` judges prompts and messages before a subagent is dispatched and before SendMessage, and refuses when a line is in another language.
+
+Both use `other_language_lines` in `scripts/package-family.py`: line by line, after removing code blocks, backticks, quotation marks, URLs, paths and identifiers, it counts characters; its thresholds are authoritative. Text written into files is not judged.
+
+## Relaying someone else's conclusion carries its source
+
+In a prompt dispatched to a subagent or a message sent to another session, a sentence that relays the conclusion of a subagent or another session ("它说", "子 agent 查出", "(xx) 说" and the like; in English: "it says", "the subagent found", "(xx) says") states where it comes from in the same sentence: the report's path, `path:line`, or the original sentence in 「」; what was not verified is marked as its inference.
+The user's words ("用户说", "用户要", "用户定了"; in English: "the user said", "the user wants") are quoted verbatim in 「」, not paraphrased.
+
+The hook `scripts/claude-hooks/borrowed-convention-guard.sh` (the relaying phrases are those of `RELAY_PHRASES` and `USER_RELAY_PHRASES` in `scripts/borrowed-convention.py`) judges before a subagent is dispatched and before SendMessage, and refuses when the source is missing. Relaying with a project's own role name as the subject, and whether the relay is accurate, it does not judge.
 
 ## Relaying another place's convention carries its source or its original words
 

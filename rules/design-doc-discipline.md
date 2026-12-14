@@ -1,4 +1,4 @@
-<!-- generated-from: rules/design-doc-discipline.md sha256:d2e707023a70c72a8b9a3016ea7c0668b6891606317f28fae23dda50007de156 -->
+<!-- generated-from: rules/design-doc-discipline.md sha256:c287bfe082a7c94a290ce6460330c44088acda96741580f04bf5ea6ff4848917 -->
 <!-- doc-lint:rule-definition -->
 # Design document discipline
 
@@ -26,4 +26,4 @@ the end:
   Pitfall comments in checking code ("this bypass measurably got through, hence this check") are the exception: one pointing at why this code looks the way it does now is kept; one pointing at a version that no longer exists is deleted.
 
 History statements in body text, and where the history section sits, are enforced by
-`scripts/doc-lint.sh`, which scans only `.md`; the clause on code comments rests on review.
+`scripts/doc-lint.sh`, which scans only `.md` and skips words quoted verbatim inside 「」; the clause on code comments rests on review.
