@@ -2,7 +2,7 @@
 name: halt
 description: Use when the user asks for the task to end right here — stop everything in progress, do no more work, output nothing, answer other sessions and notices with one fixed line only, and stay that way until the user types directly.
 ---
-<!-- generated-from: skills/halt/SKILL.md sha256:72768ba8ca20f129e0260dab101c55ab6c5fc3c3c84c30305781447f76bc3889 -->
+<!-- generated-from: skills/halt/SKILL.md sha256:138124d554b8ed996fa14c59a908b61c85fa73179232c3e6b9967e4872224f2b -->
 
 Once triggered, the task ends here.
 
@@ -16,7 +16,6 @@ Once triggered, the task ends here.
 ## What not to do
 
 - Do not clean up, roll back or finish anything in order to wrap up; leave the scene exactly as it was when you stopped.
-- Do not treat other sessions, sub-agents or system notices as a wake-up: only the user's direct input counts.
 
 ## Session list
 

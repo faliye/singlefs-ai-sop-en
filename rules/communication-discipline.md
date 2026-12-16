@@ -1,4 +1,4 @@
-<!-- generated-from: rules/communication-discipline.md sha256:b6e90dd83a3b08508f21e59552db70b4f96920e8749cf7a4aba9cf9256a3adec -->
+<!-- generated-from: rules/communication-discipline.md sha256:08290e35dfb890a334bf2bc093fc774c62e86bc77e8a554249aa7199a5bbd9f8 -->
 <!-- doc-lint:rule-definition -->
 # Communication discipline
 
@@ -54,7 +54,7 @@ In a prompt sent to a subagent or a message sent to another session, a sentence 
 
 When unsure what the original says, read it before dispatching. Writing only your own understanding of it ("same convention: take the qualified name") is not a source.
 
-The hook `scripts/claude-hooks/borrowed-convention-guard.sh` (the judgement is in `scripts/borrowed-convention.py`; the borrowing phrases it recognises are its `BORROW_PHRASES`) judges before dispatching a subagent and before SendMessage, and refuses a sentence that carries none of the three. Whether the source points to the right place, it does not judge.
+The hook `scripts/claude-hooks/borrowed-convention-guard.sh` (the judgement is in `scripts/borrowed-convention.py`; the borrowing phrases it recognises are its `BORROW_PHRASES`) judges before dispatching a subagent and before SendMessage, and refuses a sentence that carries none of the three. A phrase cited as an example inside 「」 or backticks is not judged; whether the source points to the right place, it does not judge.
 
 ## Before stopping, check the messages other sessions sent
 

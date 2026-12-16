@@ -2,7 +2,7 @@
 name: gate
 description: Run this project's acceptance gate. Use it before submitting code, or when judging whether a change can be accepted — covers what each stage means, how to read the result, and which "failures" are environment problems rather than code problems.
 ---
-<!-- generated-from: skills/gate/SKILL.md sha256:cf7f1671031b37c6a6c77c274963db006aeaf153bfeda19013fc893525a39131 -->
+<!-- generated-from: skills/gate/SKILL.md sha256:49b11354fa84c51ff2f6b27e7e085c50e5a1dcca58e3f683d36233666b015d58 -->
 
 # The acceptance gate
 
@@ -31,16 +31,17 @@ When a stage goes red it prints what blocked and what to do next; do that. What 
 | Admission and run conditions (`准入与运行条件`) | A script's `admission:` / `run-condition:` declaration, `preflight` call or `preflight_record_success` does not comply, or an exclusion or registration table points at a path that does not exist. Register libraries and fixtures in `.claude/preflight-exclude` | `rules/preflight-discipline.md` |
 | Gate discriminating power | A fixture was judged against expectation — **the gate itself is broken**; fix that before anything else | |
 | Shell discipline | A script has a form that S1 to S10 of `shell-lint.sh` forbid | `rules/command-safety.md` |
-| Script executable bits (`脚本执行位`) | A `.sh` in the index is not `100755`, or a mode in the index disagrees with the executable bit in the working tree: fix it with `git update-index --chmod=+x <path>` (or `-x`). An empty directory in scope is red as well: put a `.keep` in any you need to keep and `git add` it | |
-| Local stage discriminating power (`本地阶段判别力`) | A fixture under `.claude/gate.d/fixtures/<stage>/` was judged wrong: the exit code is off, or the `want=` line is missing from the output. Decide whether the stage or the fixture is wrong, then fix that side; a stage with no fixtures is recorded as not run this time | |
+| Script executable bits (`脚本执行位`) | A `.sh` or a hook under `githooks/` in the index is not `100755`, or a mode in the index disagrees with the executable bit in the working tree: fix it with `git update-index --chmod=+x <path>` (or `-x`). An empty directory in scope is red as well: put a `.keep` in any you need to keep and `git add` it | |
+| Local stage discriminating power (`本地阶段判别力`) | A case of a stage under `.claude/gate.d/` was judged wrong: for a stage in directory form, read the `# expect-exit:` and `# expect-want:` header of `<stage>/<case>.case.sh`; for a flat stage, the `exit=` and `want=` in `expect` under `fixtures/<stage>/`. The exit code is off, or the expected line is missing from the output. Decide whether the stage or the fixture is wrong, then fix that side; a stage with no fixtures is recorded as not run this time | |
 | Link targets (`链接指向`) | A relative link in a document points at a path that does not exist (relative paths resolve from the linking file's directory), or a "section <number>" reference is past the target document's count of `##` sections, or the target cannot be read. Point at a section title instead of "section <number>". Directories of evidence kept verbatim go into `.claude/doc-lint-exclude` | |
 | History entry numbers (`历史条目编号`) | A history entry added this time reuses an ordinal "(其 <ordinal>)" under the same "`##` section + date + named item". Give it the next free number; do not renumber an entry someone else committed | `rules/kb-discipline.md` item 8 "Body text states only the current state; history goes to a "Revision history" at the end" |
-| Tool-layer gates (`工具层的闸`) | A hook in `.claude/hooks/` or in the copy's `scripts/claude-hooks/` is not registered in `.claude/settings.json`, fails its `--selftest`, is not attached to every event in its `hook-events`, or, written with a tool name, sits on a matcher that does not recognise that tool. Register it as its file header says | `rules/sop-first.md` "Before adding a gate or hook, look for an existing one" |
+| Tool-layer gates (`工具层的闸`) | A hook in `.claude/hooks/` or in the copy's `scripts/claude-hooks/` is not registered in `.claude/settings.json`, fails its `--selftest`, is not attached to every event in its `hook-events`, or, written with a tool name, sits on a matcher that does not recognise that tool; a sub-judgement dispatched by a combined entry and that entry disagree in `# hook-dispatched-by:` / `# hook-dispatches:`; or a check item under `.claude/session-checks/` has a bad file header, executable bit or `--selftest`. Register it as its file header says | `rules/sop-first.md` "Before adding a gate or hook, look for an existing one" |
 | New root entries (`项目根的新条目`) | A file or directory newly added at the project root is not registered in `.claude/root-entries`, or the registry is malformed. Move it into an existing directory first; if it really must sit at the root, ask the user, and register it once they agree | `rules/command-safety.md` "Do not create files or directories at the project root" |
 | Soft links (`软链接`) | The repository has a symbolic link not registered in `.claude/soft-link-exempt` at the project root, or the exempt table is malformed. Replace it with a copy or a written-out real path and delete the link; if it really has to stay, register it | `rules/command-safety.md` "No symbolic links in the repository" |
 | Gate overlap check (`门禁查重`) | A gate or hook added or changed this time lacks `gate-similar` / `hook-events`, does not name every existing gate or hook it must, gives too short a reason, or adds lines identical to a whole block of an existing one. First run `python3 .claude/singlefs-ai-sop/scripts/gate-overlap.py --list` to find the one that handles the same thing, and merge where you can | `rules/sop-first.md` "Before adding a gate or hook, look for an existing one" |
 | Relay timing (`转发计时`) | In `.rs` and `.py` files, a loop reading a child process's output both timestamps lines and relays them. Fix it per the rule first; where the timestamp genuinely feeds no timing conclusion, write `// relay-timing-lint:allow <reason>` on the loop head (`#` in Python) | `rules/show-me-test.md` "Time phases inside the process under test, not in the loop that relays its output" |
 | Duplicate definitions (`同名定义`) | In a `.py` file, one scope, or in a `.sh` file, the column-0 definitions of one file, define the same name twice. Rename or delete one; where overriding is intended, write `# duplicate-definitions:allow <reason>` on the later definition's line | `rules/code-discipline.md` "One definition per name per scope" |
+| Code file length (`代码文件长度`) | A `.rs`, `.py`, `.sh` or `.wgsl` file has more than 2000 lines not counting comments. Split it by responsibility into several files; a file already over the limit may only get shorter | `rules/code-discipline.md` "A code file is at most 2000 lines" |
 | Code names (`代号`) | A `.md` line added this time refers to something by a code name (`5a`, `10g`, `SC02` and the like). Write what it is; put commands and file names in backticks; a project's own registered numbering systems go into `.claude/code-names` | `rules/writing-discipline.md` "No abbreviations, nothing referred to by a code name" |
 | Numbers and short names (`编号与简称`) | A "number (short name)" cited in a source comment, script or record disagrees with the short name at the kb registration. Copy the short name from the registration (the first line of each entry, `## D<ordinal> short name —— status`) | `rules/kb-discipline.md` item 5 "A number can serve as an index, never as a name" |
 | Document discipline | History statements in body text, a kb number cited without its short name, or a CLAUDE.md that does not `@` every rule | `rules/design-doc-discipline.md` item 1, `rules/kb-discipline.md` item 5, `rules/writing-discipline.md` |
@@ -85,19 +86,9 @@ Only the project can wire the final criterion and its own registered items in, u
 | doc-lint flags an example quoted in a rule document | That file is missing `<!-- doc-lint:rule-definition -->`, or the example is not in backticks / 「」. With the marker the body is still checked; only examples in those two forms are exempt |
 | Show me test says no tests, but you wrote some | The tests sit in `crates/*/src/` without `#[cfg(test)]`/`#[test]`, so the script cannot see them |
 
-## The gate must be able to fail, too
+## After changing a check
 
-After changing a check in `scripts/`, **build an input that ought to be stopped and
-confirm it really goes red**:
+After changing a check in `scripts/`, follow `rules/sop-first.md` "Corollaries": build an input that ought to be stopped and confirm it really goes red, then run `bash .claude/singlefs-ai-sop/scripts/selftest.sh`.
 
-```bash
-# Build a sample that should be rejected, feed it to doc-lint, confirm it goes red: a kb document missing its closing history section (a structural check, judged in a repository of any language)
-sample_directory=$(mktemp -d); mkdir -p "$sample_directory/kb"
-printf '# Decisions\n\nNode size is 16K.\n' > "$sample_directory/kb/decisions.md"
-bash .claude/singlefs-ai-sop/scripts/doc-lint.sh "$sample_directory"; echo "exit code $? — expected 1"
-rm -rf "$sample_directory"
-```
-
-- **Build the sample in a separate directory**; do not `>>` onto a real kb file.
-- After changing a check, also run `bash .claude/singlefs-ai-sop/scripts/selftest.sh`: it uses the fixtures under `scripts/fixtures/` to prove every check can still go red.
-- **A new check comes with a new fixture**, and its `want=` must name that check's own message, not a fragment shared by several checks.
+- Build the sample in a separate directory; do not `>>` onto a real kb file.
+- A new check comes with a new fixture, and its `want=` names that check's own message, not a fragment shared by several checks.

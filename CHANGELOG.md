@@ -4,6 +4,42 @@ Version history for the rules and the gate. `CLAUDE.md` and `rules/*.md` keep no
 history sections (design-doc-discipline); history lives here. For per-change
 detail see `git log` — commit messages are the change notes.
 
+## 0.0.80 — 2026-12-16
+
+**Fixes after an audit of the skills and scripts: a batch of missed and wrong verdicts is corrected; the gate, decide and halt skills lose their repetition and gain the stages they lacked; a stopped session is no longer held back by the stop hooks; reading registries, Rust lexing, reading I18N, comparing versions and finding local stages each become one shared library. No new rules.**
+
+Rules:
+- `communication-discipline.md`, the section on relaying a practice from elsewhere with its source: states that phrases given as examples inside 「」 and backticks are not judged.
+
+Skills:
+- `skills/gate/SKILL.md`: the stage table gains the code file length stage; the rows on script modes, local stage discrimination and tool-level gates now state everything the scripts judge; the section on the gate itself being able to fail is replaced by one on what to do after changing a check, which points to `rules/sop-first.md` for building a sample.
+- `skills/decide/SKILL.md`: item 2 now says that when a decision touches an invariant in `kb/invariants.md`, the invariant and the check implementing it change in the same commit; three repetitions removed.
+- `skills/halt/SKILL.md`: removes an item that repeated step 4.
+- `install.sh`: the last line of the skill and agent stubs becomes one sentence saying not to copy the body there. Stubs already laid down need not be laid again.
+
+Missed and wrong verdicts:
+- `doc-lint.sh`: a fence preceded by a tab is recognised; an unclosed fence in one file no longer skews the next; the invariant-number check skips the history section and only takes table rows at the start of a line; excluded paths starting with `./` take effect; the project root may be a relative path; when a registered short name contains another number, the inner parenthesis is removed even with a space before it.
+- `doc-lint-fix-names.py`: reference boundaries match doc-lint; a number preceded by `/` or directly followed by `-` or `.` is not filled in but listed for manual editing, exit code 1.
+- `borrowed-convention.py`: sentence-ending punctuation inside quotes and backticks does not split a sentence, and phrases given as examples inside them are not judged.
+- `courtesy-phrase.py`: judges only the reply of the current turn; a turn without text no longer falls back to the previous one; a stopped session is not judged at stop. `unanswered-message.py` likewise does not judge a stopped session.
+- `message-target.py`: the default name of a stopped session is recognised when its working directory name contains `-`.
+- `show-me-test.sh`: a test marker written inside a string does not count as a test.
+- `shell-lint.sh`: `# shell-lint:bytes-ok` without a reason is red.
+- `script-modes.sh`: hooks under `githooks/` must be `100755` too; files can be passed directly, and in the package's own repository `gate.sh` also passes it `install.sh`.
+- `code-length.py`, `source-files.py`: scripts at the repository root are covered; raw C strings (`cr#"…"#`) are read as strings.
+- `env.sh`: a missing python3 or GNU awk is reported first instead of breaking while `lib.sh` is loaded.
+- `i18n-sync.sh`: the comparison ignores `__pycache__`, so a bytecode cache left on the machine no longer makes `gate.sh --staged` falsely red.
+
+Duplicate scripts merged:
+- `registry-table.py` (new): reads registries of the form "one entry per line, reason after `#`" and `.claude/kb-directories`; used by `root-entries.py`, `soft-links.py`, `evidence-exclude.py`, `code-name-lint.py`, `doc-lint-fix-names.py` and `number-name-sync.sh`.
+- `rust-lexer.py` (new): recognises comments, strings and character literals in Rust and WGSL; used by `code-length.py`, `comment-only-change.py` and `relay-timing-lint.py`.
+- `lib.sh`: adds `exec_hook_judge` (shared by the seven hook shells that only forward JSON), `package_i18n_value` (the only place the shell side reads I18N), `newer_than` (version comparison) and `local_stage_files` (finding local stages).
+- `preflight.py`: adds `nested_gate_stages_in`, used by `gate-overlap.py` and `preflight-lint.py`.
+- `session-transcript.py`: adds `halted`, `is_direct_user_input`, `prompt_text` and `already_shown`, shared by the stop hooks and `halt-registration.py`.
+- `comment-only-change.py`, `doc-lint-fix-names.py`: break switches are checked in the selftest through `break-switch-selftest.py`; an unknown switch value exits 2.
+- `selftest-gate-decisions.sh` (new): the cases for `gate.sh`'s decision logic are split out of `selftest.sh`; the places in `selftest.sh` that copy a minimal package become functions, and single-switch cases that repeated the scripts' own selftests are removed.
+- Fixtures for the above: `fencetab`, `fenceacross`, `invhistok`, `excldot` and `innernamespace` under `fixtures/doc-lint/`, `fixtures/shell-lint/bytecutnoreason`; the rest are in the scripts' own selftests.
+
 ## 0.0.79 — 2026-12-14
 
 **Two new communication rules, "Replies and messages are written in the package's language" and "Relaying someone else's conclusion carries its source"; "Verify a guess before answering" now also covers assertions about the current state and duration estimates; a hand-typed command that judges by the exit code of a pipeline ending in `tail`, `head` or `sed` is refused before it runs; doc-lint no longer judges words quoted in 「」 in `.md` files outside kb and the rule texts; hooks can be dispatched through a project's combined entry.**
