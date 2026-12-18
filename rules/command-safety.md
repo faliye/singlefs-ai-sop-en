@@ -1,4 +1,4 @@
-<!-- generated-from: rules/command-safety.md sha256:7ce4364156a7f4f5b936b55793975885f391bd0b9675d24afb0263cd976c9aef -->
+<!-- generated-from: rules/command-safety.md sha256:05e592265fd0c6761a779248e7c0ce79549b25abc4244120da760feb95558cca -->
 <!-- doc-lint:rule-definition -->
 # Process and command discipline
 
@@ -70,7 +70,7 @@ S6 in `scripts/shell-lint.sh` judges a `wait` with no arguments.
 File sizes in these places do not reflect the contents. To judge whether such a file is empty, or whether there are processes, read the contents and judge those: `[[ -n "$(< "$cgroup_directory/cgroup.procs")" ]]`;
 do not use `[ -s <file> ]`, `stat`'s `%s`, or `find`'s `-size` and `-empty`.
 
-S8 in `scripts/shell-lint.sh` judges these three forms in shell when applied to a path that literally starts with `/proc/` or `/sys/`, or whose file name is `cgroup.<name>`; other languages are left to review.
+S8 in `scripts/shell-lint.sh` judges these three forms in shell when applied to a path that is literally `/proc` or `/sys` or starts with `/proc/` or `/sys/`, or whose file name is `cgroup.<name>`; other languages are left to review.
 
 ## Assignments inside a subshell do not travel back to the parent
 
@@ -82,9 +82,9 @@ Judged by `scripts/shell-lint.sh`.
 `$?` after `<command> | head`, and `<command> | grep <pattern> && <next action>`, both judge the last stage of the pipeline.
 To judge the earlier stage, use `${PIPESTATUS[0]}`, or capture the output into a variable or file first, then check the exit code before doing anything with it.
 
-S7 in `scripts/shell-lint.sh` judges: in a script that sets `pipefail`, a pipeline ending in `grep -q`. The fix: capture into a variable first, then `grep -q pattern <<<"$variable"`.
+S7 in `scripts/shell-lint.sh` judges: in a script that sets `pipefail`, a pipeline ending in `grep -q`; `pipefail` counts as set whether the script sets it itself or a library it sources does. A line that keeps this trap on purpose (a break switch reproducing it) ends with `# shell-lint:pipe-early-exit-intended <reason>`, the reason at least 8 characters. The fix: capture into a variable first, then `grep -q pattern <<<"$variable"`.
 
-Commands typed by hand are refused before they run by the hook `scripts/claude-hooks/pattern-process-guard.sh`: a pipeline whose last stage is a command that only passes output through, such as `tail`, `head` or `sed`, followed by `&&`, `||` or `; … $?` (the criterion is `PIPE_INTO_RELAY_FILTER` in `scripts/pattern-process.py`); a command that contains `pipefail` or `PIPESTATUS` is not judged.
+Commands typed by hand are refused before they run by the hook `scripts/claude-hooks/pattern-process-guard.sh`: a pipeline whose last stage is a command that only passes output through, such as `tail`, `head` or `sed`, followed by `&&` or `||`, or by a next command after `;` or a newline that reads `$?` (the criterion is `PIPE_INTO_RELAY_FILTER` in `scripts/pattern-process.py`); a command that writes `pipefail` outside quotes and comments, or reads `PIPESTATUS`, is not judged.
 
 ## Test images always go in a temporary directory
 

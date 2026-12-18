@@ -1,4 +1,4 @@
-<!-- generated-from: templates/CLAUDE.project.md sha256:aaa2f5201bce0c5efceaae3c2728171bd7118240f89be1257b2b9856c9188914 -->
+<!-- generated-from: templates/CLAUDE.project.md sha256:a250397ce2d69170f37011796b223ef6f229befd287f6ba378eec8ca0e65484d -->
 # <project name>
 
 <Three to five lines: what this project is, which milestone it is at, how it relates to
@@ -22,7 +22,7 @@ Two rules are not `@`-loaded permanently: read each in full once before writing 
 **Rules specific to the thing under test** (its own design discipline, its verification methods, that family) go in `.claude/rules/` and are `@`-referenced here as well. They
 are not upstreamed — the shared SOP holds collaboration rules only.
 
-(The `@.claude/singlefs-ai-sop/...` entries above are the shared rules distributed by
+(The `@.claude/singlefs-ai-sop/...` entries are the shared rules distributed by
 [singlefs-ai-sop](.claude/singlefs-ai-sop/README.md). Change them upstream and bump
 `VERSION`; never edit them in place inside a project.)
 
@@ -36,7 +36,7 @@ are not upstreamed — the shared SOP holds collaboration rules only.
 | `.claude/kb/prior-art.md` | Research into other implementations, with sources and measurement bases |
 | `.claude/kb/pitfalls.md` | The pitfall list; come back to it for every design decision |
 | `.claude/kb/checks-owed.md` | Debt table: checks we know we want but cannot enforce yet, with prerequisites |
-| `records/` | How it was built |
+| `records/` | How it was built. Creating it at the root requires registering it in `.claude/root-entries` first (`.claude/singlefs-ai-sop/rules/command-safety.md` "Do not create files or directories at the project root") |
 
 ## The gate
 
@@ -49,7 +49,7 @@ bash .claude/scripts/gate.sh          # the acceptance gate; mandatory before su
 bash .claude/scripts/check.sh         # fast feedback (format/lint/build/unit tests)
 bash .claude/scripts/doc-lint.sh      # documentation discipline check
 bash .claude/scripts/gate-lint.sh     # the gate itself: does every rejection give a next step
-bash .claude/scripts/shell-lint.sh    # shell discipline: pkill -f / pgrep -f, values carried out of subshells, git undo commands, unguarded rm -rf, wait with no arguments, pipelines ending in grep -q under pipefail
+bash .claude/scripts/shell-lint.sh    # shell discipline: S1 to S10, which .claude/singlefs-ai-sop/rules/command-safety.md states are judged by shell-lint
 bash .claude/scripts/naming-lint.sh   # naming discipline: single-letter names and common abbreviations in .rs
 bash .claude/scripts/env.sh           # environment check
 ```

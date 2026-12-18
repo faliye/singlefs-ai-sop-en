@@ -2,7 +2,7 @@
 name: gate
 description: Run this project's acceptance gate. Use it before submitting code, or when judging whether a change can be accepted — covers what each stage means, how to read the result, and which "failures" are environment problems rather than code problems.
 ---
-<!-- generated-from: skills/gate/SKILL.md sha256:49b11354fa84c51ff2f6b27e7e085c50e5a1dcca58e3f683d36233666b015d58 -->
+<!-- generated-from: skills/gate/SKILL.md sha256:1fe35ec1f83912d309bcc524a98ca2a09dd2a763a56f42b451816912e33b7288 -->
 
 # The acceptance gate
 
@@ -32,7 +32,7 @@ When a stage goes red it prints what blocked and what to do next; do that. What 
 | Gate discriminating power | A fixture was judged against expectation — **the gate itself is broken**; fix that before anything else | |
 | Shell discipline | A script has a form that S1 to S10 of `shell-lint.sh` forbid | `rules/command-safety.md` |
 | Script executable bits (`脚本执行位`) | A `.sh` or a hook under `githooks/` in the index is not `100755`, or a mode in the index disagrees with the executable bit in the working tree: fix it with `git update-index --chmod=+x <path>` (or `-x`). An empty directory in scope is red as well: put a `.keep` in any you need to keep and `git add` it | |
-| Local stage discriminating power (`本地阶段判别力`) | A case of a stage under `.claude/gate.d/` was judged wrong: for a stage in directory form, read the `# expect-exit:` and `# expect-want:` header of `<stage>/<case>.case.sh`; for a flat stage, the `exit=` and `want=` in `expect` under `fixtures/<stage>/`. The exit code is off, or the expected line is missing from the output. Decide whether the stage or the fixture is wrong, then fix that side; a stage with no fixtures is recorded as not run this time | |
+| Local stage discriminating power (`本地阶段判别力`) | A case of a stage under `.claude/gate.d/` was judged wrong: for a stage in directory form, read the `# expect-exit:` and `# expect-want:` header of `<stage>/<case>.case.sh`; for a flat stage, the `exit=` and `want=` in `expect` under `fixtures/<stage>/`. The exit code is off, or the expected line is missing from the output. Decide whether the stage or the fixture is wrong, then fix that side; a stage with no fixtures, or with only cases that expect exit 0, is recorded as not run this time; a case that expects a non-zero exit but has no `want=` / `# expect-want:` is judged wrong | |
 | Link targets (`链接指向`) | A relative link in a document points at a path that does not exist (relative paths resolve from the linking file's directory), or a "section <number>" reference is past the target document's count of `##` sections, or the target cannot be read. Point at a section title instead of "section <number>". Directories of evidence kept verbatim go into `.claude/doc-lint-exclude` | |
 | History entry numbers (`历史条目编号`) | A history entry added this time reuses an ordinal "(其 <ordinal>)" under the same "`##` section + date + named item". Give it the next free number; do not renumber an entry someone else committed | `rules/kb-discipline.md` item 8 "Body text states only the current state; history goes to a "Revision history" at the end" |
 | Tool-layer gates (`工具层的闸`) | A hook in `.claude/hooks/` or in the copy's `scripts/claude-hooks/` is not registered in `.claude/settings.json`, fails its `--selftest`, is not attached to every event in its `hook-events`, or, written with a tool name, sits on a matcher that does not recognise that tool; a sub-judgement dispatched by a combined entry and that entry disagree in `# hook-dispatched-by:` / `# hook-dispatches:`; or a check item under `.claude/session-checks/` has a bad file header, executable bit or `--selftest`. Register it as its file header says | `rules/sop-first.md` "Before adding a gate or hook, look for an existing one" |
@@ -46,7 +46,7 @@ When a stage goes red it prints what blocked and what to do next; do that. What 
 | Numbers and short names (`编号与简称`) | A "number (short name)" cited in a source comment, script or record disagrees with the short name at the kb registration. Copy the short name from the registration (the first line of each entry, `## D<ordinal> short name —— status`) | `rules/kb-discipline.md` item 5 "A number can serve as an index, never as a name" |
 | Document discipline | History statements in body text, a kb number cited without its short name, or a CLAUDE.md that does not `@` every rule | `rules/design-doc-discipline.md` item 1, `rules/kb-discipline.md` item 5, `rules/writing-discipline.md` |
 | Document discipline's unimplemented list (`文档铁律的未实现清单`) | `doc-lint.sh --not-impl` failed, so the unimplemented list at the end of the summary is missing its entries. Run `bash .claude/singlefs-ai-sop/scripts/doc-lint.sh --not-impl` alone to see why (exit 78 means its admission and run conditions are unmet) | |
-| Rule discipline (project-local) (`规则纪律（项目本地）`) | The project's `.claude/rules/` (or `.claude/agents/` when that directory does not exist), the project `CLAUDE.md`, an agent definition or a skill body does not comply. Register files not yet swept one by one in `.claude/rules-lint-exclude` | `rules/rules-discipline.md` |
+| Rule discipline (project-local) (`规则纪律（项目本地）`) | The project's `.claude/rules/` (or `.claude/agents/` when that directory does not exist), the project `CLAUDE.md`, an agent definition, a skill body or a file registered in `.claude/rules-lint-files` does not comply. Register files not yet swept one by one in `.claude/rules-lint-exclude` | `rules/rules-discipline.md` |
 | Naming discipline | A name we declare in a `.rs` file is a single letter or a common abbreviation, or `.claude/abbreviations` / `.claude/naming-lint-exclude` is malformed | `rules/code-discipline.md` |
 | Show me test | `crates/*/src` or `crates/*/build.rs` changed with no test. **This one is not to be bypassed** | `rules/show-me-test.md` |
 | Build and unit tests | Genuinely broken, or cargo is missing. clippy runs with `-D warnings`, and a `_ =>` arm on an enum that is a closed set is refused as well | |
@@ -70,7 +70,7 @@ When a stage goes red it prints what blocked and what to do next; do that. What 
 Every run, `gate.sh` lists the verification methods the shared gate **does not implement**: the final criterion, naming discipline for shell scripts, and whatever the project registered in `.claude/gate-not-implemented.tsv` at its root.
 Only the project can wire the final criterion and its own registered items in, under `.claude/gate.d/`: a stage that does declares `# gate-covers: <item>` in its header (keys copied literally from `gate.sh`); only when it ran and passed this round does the item move under "covered by project-local stages".
 
-**Read the result together with this list**: an all-green gate says only "documents comply + tests exist + unit tests pass", plus whatever the stages listed under "covered by project-local stages" each verified.
+**Read the result together with this list**: an all-green gate says only that the documents comply, tests are included and the unit tests pass, plus whatever the stages listed under "covered by project-local stages" each verified.
 
 - While no stage covers a registered item, do not claim "that one is verified".
 - When a stage does cover it, the claim reaches only as far as that stage itself verified (the registry's "reminder that still applies once covered" column, which `gate.sh` prints at the end).
@@ -88,7 +88,7 @@ Only the project can wire the final criterion and its own registered items in, u
 
 ## After changing a check
 
-After changing a check in `scripts/`, follow `rules/sop-first.md` "Corollaries": build an input that ought to be stopped and confirm it really goes red, then run `bash .claude/singlefs-ai-sop/scripts/selftest.sh`.
+After changing a check in `scripts/`, build an input that ought to be stopped and confirm it really goes red, then run `bash .claude/singlefs-ai-sop/scripts/selftest.sh`.
 
 - Build the sample in a separate directory; do not `>>` onto a real kb file.
 - A new check comes with a new fixture, and its `want=` names that check's own message, not a fragment shared by several checks.

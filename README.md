@@ -72,7 +72,7 @@ Chinese repository — where the manifest and the scripts live — shows which f
 fallen behind. Nobody copies it by hand: `bash scripts/i18n-sync.sh --update`, run in the Chinese
 repository, refreshes it from the current manifest once every translated file's provenance stamp
 matches, and refuses — naming the files — while any of them is still a translation of an older source.
-The manifest covers `CLAUDE.md` and `rules/*.md` —
+The manifest covers `CLAUDE.md` and the Markdown files under `rules/`, `agents/`, `skills/` and `templates/` —
 `CLAUDE.md` is the body of the rules and also fixes the language of collaboration, so
 leaving it out would let the editions quietly say different things. `VERSION` is
 identical across every language repository; one bump bumps them all.
@@ -88,7 +88,7 @@ defined by `GOVERNED` in `scripts/version-discipline.sh` and nowhere else.
 
 ```bash
 git clone https://github.com/faliye/singlefs-ai-sop-install
-bash singlefs-ai-sop-install/sop-install.sh --lang en
+bash singlefs-ai-sop-install/sop-install.sh --lang en --dest <your project>
 ```
 
 The installer's own prompts follow the language you choose.

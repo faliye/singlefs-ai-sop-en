@@ -1,4 +1,4 @@
-<!-- generated-from: rules/rules-discipline.md sha256:15ec1218c8d96e9f0c698967b0316c617c0778b4343f4c406b400d4af41b30b3 -->
+<!-- generated-from: rules/rules-discipline.md sha256:0568444dfd84ad25cbe28cc392af02d83fd78a5764ae00d98972fbe5ed66286f -->
 <!-- doc-lint:rule-definition -->
 # Rule-file discipline
 
@@ -33,7 +33,7 @@ A shared rule's history goes only into `CHANGELOG.md`, one section per version. 
 
 ## 4. A link to history must carry a deterrent
 
-When the body points at history in `CHANGELOG.md`, `records/` or kb, put the deterrent **on the same line**:
+When the body points at history in `CHANGELOG.md`, `records/` or the change history in kb (the files whose path contains `history`), put the deterrent **on the same line**:
 
 > History and evidence: the 0.0.53 section of `CHANGELOG.md`. **Do not read it unless you are tracing where this came from.**
 
@@ -76,9 +76,10 @@ a specific numbered file name under it may not.
 | Clause 8 | `scripts/rules-lint.sh`, for two kinds only: the name of a project that uses these rules, and a specific numbered file name in the gate directory (`gate.d/<digits>-`); decision numbers, experiment numbers and other paths it cannot recognise; it judges only this package's own rules |
 | The line in clause 2, and whether the link under the deterrent points at the right place | review |
 
-`rules-lint.sh` scans this package's `rules/`, and also the project's `.claude/rules/` (or `.claude/agents/`
-when that directory does not exist), the project `CLAUDE.md`, agent definitions and skill bodies; the latter is started by the `gate.sh` stage "Rule discipline (project-local)"
-(`规则纪律（项目本地）`).
+`rules-lint.sh` scans this package's `rules/`. The project's set is started by the `gate.sh` stage "Rule discipline (project-local)"
+(`规则纪律（项目本地）`): the project's `.claude/rules/` (or `.claude/agents/` when that directory does not exist), the project `CLAUDE.md`,
+agent definitions, skill bodies, and the files registered in the project root's `.claude/rules-lint-files`.
+`.claude/rules-lint-files` holds one entry per line, `<path or glob relative to the project root>  # reason`, the reason at least 4 characters; if it is malformed, that stage is recorded as failed.
 Files not yet swept are registered one per line in the project root's `.claude/rules-lint-exclude`; delete a line once that file is done —
 the exclusion list only shrinks.
 The criteria are chosen by this package's language; what is not implemented it reports explicitly as unimplemented.

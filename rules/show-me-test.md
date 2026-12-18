@@ -1,12 +1,8 @@
-<!-- generated-from: rules/show-me-test.md sha256:7624502887ba282ada04571205f712729610047362e2f756fe7b508af8df117d -->
+<!-- generated-from: rules/show-me-test.md sha256:d678ae3894c2f4e80f236f2523695559d6a8109301d0e436be345b4c66e9a952 -->
 <!-- doc-lint:rule-definition -->
 # The acceptance rule: Show me test
 
 > **Make every submitted patch review-worthy.**
-
-## The criterion is the test
-
-**Whether a patch lands is decided by automated verification.** Pass is pass and fail is fail.
 
 ## No patch without tests is accepted
 
@@ -14,16 +10,6 @@
 Documentation and script changes are exempt, and so are changes that only touch comments in `.rs` files; a change touches only comments only when the code, with comments and whitespace removed, is token for token the same as before; code blocks in doc comments that compile as doctests, and adding or removing doc comments or `// SAFETY:` comments, count as code (the judgement is `scripts/comment-only-change.py`).
 
 Enforced by `scripts/show-me-test.sh`.
-
-## The final criterion is set by the project
-
-Unit tests are fast feedback. **They are not the acceptance criterion.** The acceptance criterion is set by the project: which
-environment to bring up, which workload to run, which faults to inject; the apparatus and its gate stages live in the project.
-
-- Before writing `# gate-covers: 最终判据` (final criterion), write the acceptance criterion into the project's own kb.
-- Only a stage that does all of it declares that key in its header; a stage that does part of it does not.
-- A stage covering any other item on the unimplemented list declares `# gate-covers: <that item>` the same way (keys are copied
-  literally from `gate.sh`). Only when that stage ran and passed this round does `gate.sh` change the item to "covered by which stage".
 
 ## The gate must not pretend to pass
 

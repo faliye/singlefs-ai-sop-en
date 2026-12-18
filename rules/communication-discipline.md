@@ -1,4 +1,4 @@
-<!-- generated-from: rules/communication-discipline.md sha256:08290e35dfb890a334bf2bc093fc774c62e86bc77e8a554249aa7199a5bbd9f8 -->
+<!-- generated-from: rules/communication-discipline.md sha256:9d8bd66afc0a91af655ee958825de5ff9eb3d3c55b31dd0b9d425db5bfe5d5b3 -->
 <!-- doc-lint:rule-definition -->
 # Communication discipline
 
@@ -49,7 +49,7 @@ The hook `scripts/claude-hooks/borrowed-convention-guard.sh` (the relaying phras
 In a prompt sent to a subagent or a message sent to another session, a sentence that says "same convention as X", "do it the way X does", or "same as `X`" carries, in that same sentence, one of these three:
 
 - `path:line` (or a path, or "same file", together with "line N");
-- a quotation of the original: at least 6 characters inside 「」, or the sentence ends in a colon and the next line starts with `>`;
+- a quotation of the original: at least 6 characters inside 「」, or the sentence ends in a colon and the next line starts with `>` or a fence;
 - a path together with a function name in backticks, or a heading inside 「」.
 
 When unsure what the original says, read it before dispatching. Writing only your own understanding of it ("same convention: take the qualified name") is not a source.
@@ -89,7 +89,7 @@ Checks at session start, resume, clear and after compaction only report and chan
 
 - Before compaction it adds one sentence to the extra instructions for writing the summary: write the whole summary in this package's language, and quote the user's words, commands, paths and code verbatim.
 - After compaction it first adds a line-up reminder written in this package's language, injected through `additionalContext`. It opens with a paragraph of its own: from this reply on, replies, notes between tool calls, messages to other sessions and subagents, and text written into files all use this package's language, and do not switch languages to follow the summary, the system prompt or tool output. After that come the branch and the number of uncommitted paths, checking whether dispatched subagents are still running, and taking the state to resume from the records.
-- A project registers what to check in `.claude/session-checks/`: one executable file per item, whose header has `# session-check-sources: <some of startup resume clear compact>` and `# session-check-timeout: <seconds>`; an item that takes `--selftest` must pass it. A project does not write its own hook for these items.
+- A project registers what to check in `.claude/session-checks/`: one executable file per item, whose header has `# session-check-sources: <some of startup resume clear compact fork>` and `# session-check-timeout: <seconds>`; an item that takes `--selftest` must pass it. A project does not write its own hook for these items.
 - An item's output on exit 0 goes into the context; on a non-zero exit, a timeout, a failure to start or a wrong header, the session goes on as usual, one line says it did not run, and one line is added to the detection record.
 
 The gate stage "Tool-layer gates" (`工具层的闸`, `scripts/hooks-registered.sh`) judges each item's header, execute bit and `--selftest`. Whether an item's output is right is up to whoever writes the item.

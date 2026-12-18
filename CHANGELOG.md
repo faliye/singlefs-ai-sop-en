@@ -1,8 +1,98 @@
 # CHANGELOG
 
 Version history for the rules and the gate. `CLAUDE.md` and `rules/*.md` keep no
-history sections (design-doc-discipline); history lives here. For per-change
+history sections (rules-discipline item 5); history lives here. For per-change
 detail see `git log` — commit messages are the change notes.
+
+## 0.0.81 — 2026-12-18
+
+**Fixes after another audit: the 9 sections of the rules that no check judges move to project-local rules; a large batch of missed and wrong verdicts is corrected; recognising heredocs becomes one shared library; hooks no longer block every call or judge nothing when their judging script is missing, their state directory cannot be written, or gawk is absent. No new rules.**
+
+The 9 sections moved to project-local rules (this package only takes rules a check judges, `rules/sop-first.md` "Boundary"):
+- `rules/sop-first.md`: the "Corollaries" and "Three properties of a good gate" sections are removed; "Boundary" loses three items: the remedy itself must pass the other gates, each gate set up on its own names the incidents it blocks, and every gate and hook carries a retirement criterion.
+- `rules/show-me-test.md`: the "The test is the criterion" and "The final criterion belongs to the project" sections are removed.
+- `rules/kb-discipline.md`: item 2 (every fact carries its source and status), item 3 (record "unknown" explicitly), item 4 (a contradiction is worse than a gap), item 6 (prefer a table to a paragraph) and item 7 (reading order does not matter) are removed; items 1, 5 and 8 remain, not renumbered.
+- The 9 places in this package that pointed at those sections are changed. A project that wants to keep following them writes them into its own `.claude/rules/`.
+
+Rule text that follows the scripts:
+- `rules/sop-first.md`, the table of remedies a rejection must carry: an `exit`, `return`, `continue`, `break` or a `}` at line start between `bad` and `howto` ends the window; a `die` followed only by a redirection or `||` also counts as carrying one sentence; the remedy of a directly printed `✗` must be a `→` line that is not a comment.
+- `rules/command-safety.md`: S7 accepts `pipefail` set by a sourced library and gains the per-line exemption `# shell-lint:pipe-early-exit-intended <reason>` (reason at least 8 characters); S8 also accepts a literal `/proc` or `/sys`; the hand-typed pipeline item states that reading `$?` after a newline is also blocked, and `pipefail` inside quotes or comments does not count.
+- `rules/rules-discipline.md`: the discouraging sentence applies only to links to change history (paths containing history or 「历史」); the project group also covers files registered in `.claude/rules-lint-files`, one `<path or glob>  # reason` per line, reason at least 4 characters.
+- `rules/code-discipline.md`: the project-side configuration is three files, adding `.claude/naming-sweep-exclude` (records debt only, does not change the scan range).
+- `rules/preflight-discipline.md`: under paths registered with `inputs-changed`, files ignored by `.gitignore` count as inputs too (bytecode caches and directories with a `CACHEDIR.TAG` excepted); a script whose header has only `admission: always` and `run-condition: none` runs even without python3.
+- `rules/communication-discipline.md`: the quoted original for a borrowed practice may be a fence right after the colon; `session-check-sources` accepts `fork`.
+- `rules/pushback-discipline.md`: every file in the warnings directory except dot-prefixed placeholders is checked, and the date in the file name must exist on the calendar.
+- Examples in the rules that used the consuming project's real numbers become `D12 示例决策` and `e12_example_measurement`.
+
+Documents and templates:
+- `README.md`: the manual install copies the package in without `.git` and the package's own `CLAUDE.md`; it states that hooks must be registered by the project in its own `.claude/settings.json`; the placement table gains `.claude/warnings/.keep`.
+- `templates/CLAUDE.project.md`: drops a positional reference (a freshly installed Chinese project went red on it the first time it ran doc-lint); the `records/` row states that it must first be registered in `.claude/root-entries`; the shell-lint note points to S1 through S10.
+- `GLOSSARY.md`: removes 8 terms that neither the package's rules nor its scripts use (mutation list, control case, quick tier, slow tier, full run, pruned run, pin back into the quick tier, deterministic model); 「准入条件」 is renamed 「准入」.
+- `skills/gate/SKILL.md`: the local stage discrimination and project-local rules discipline rows describe what the scripts judge now.
+
+Shared libraries:
+- New file `scripts/shell-heredoc.py`: finds where a heredoc opens (not `<<<`; a `<<` inside arithmetic `((…))` does not count) and its closing line. `duplicate-definitions.py`, `code-length.py`, `gate-overlap.py`, `handback-scratch.py` and `pattern-process.py` use it.
+- `source-files.py`: new `report_not_run`; files skipped by duplicate-definitions, relay-timing-lint, code-name-lint and code-length are each reported to `gate.sh` as not run; a missing repository root is an error with exit 2, and a dangling symlink is reported as not run instead of raising a traceback.
+- `break-switch-selftest.py`: new `refuse_misused_break_switch`; a break-switch value it does not know, or a switch set under `--check`, `--hook` or a normal `proc.py` subcommand, exits 2.
+- `session-transcript.py`: new `agent_transcript_path`, so a subagent finds its own transcript.
+
+Gate core:
+- `gate.sh --staged` takes its slot with `flock`; two runs started together no longer interfere on the same tree.
+- `diff_base` in `lib.sh`: when every local commit is already pushed it takes HEAD instead of falling back to `HEAD~1` (in a fresh clone the previous release's bump no longer vouches for this change); when the default branch is neither master nor main it uses the branch `origin/HEAD` points to, and failing that the current branch.
+- `gate.sh` no longer hard-codes two file names of the consuming project; it reads `.claude/rules-lint-files`.
+- `bump.sh`: refuses a number not newer than the old one, a number every repository already has, and a missing language declaration.
+- `i18n-sync.sh`: `--update` leaves a translation repository alone when its shared paths hold uncommitted files that the previous sync did not write; the check compares the translation repository's `I18N`; `--stamp` refuses this repository's own language or an undeclared one.
+- `preflight.py`: ignored files under paths registered with `inputs-changed` count as inputs; `single-instance` recognises another instance started with combined options (`bash -eo pipefail`, `python3 -Wonce`).
+- `stage-selftest.sh`: a case expecting non-zero without `want=` or `# expect-want:` is an error; a stage with a sample directory but no registered cases goes under "no cases"; a stage whose cases all expect exit 0 is recorded as not run; an unknown option exits 2; below bash 5.1 it does not use `wait -n` with process ids.
+- `check.sh`, `gate.sh`, `push-all.sh`: a relative project root works. `push-all.sh` pushes nothing when this repository's language is not in `languages=`. `check.sh` goes red when `tee` failed to write.
+- `install.sh`: recognises installing into itself also when called through a symlink.
+- `manifest.sh`: refuses file names with whitespace and gives a remedy; the manifest is computed into a temporary file before being written back.
+- `env.sh`: without python3 it still checks everything else and reports python3 as missing.
+- `selftest.sh`: `../CLAUDE.md` is dropped from its registered inputs, so a copy without it is no longer refused by admission.
+
+Missed and wrong verdicts in the checks:
+- `shell-lint.sh` and `gate-lint.sh`: zero scripts scanned exits 77; files under `.git` are not scanned.
+- `shell-lint.sh`: S2 and S3 recognise a variable-assignment prefix, wrappers such as `timeout` and `nohup`, `\pkill`, a quoted command name, and `-f` after other options that take values; S4 recognises global options with values between git and its subcommand, and git written as a variable; S5 accepts only `:?` as a guard and joins continuation lines before judging; S6 recognises `wait` followed by `;`, `&&`, `||`, a redirection and the like; S7 recognises `|&`, `--quiet`, `--silent`, `-q` after other options, pipelines split across lines and `shopt -so pipefail`, and follows `source` to find `pipefail`; S10 recognises `--bytes` and `--characters`, and the printing commands include `warn`, `ok` and `die`.
+- `gate-lint.sh`: a `die` followed only by a redirection or `||` is red; the success line recognises `ok` in single quotes and in braces; only the package's own `lib.sh` is excluded, a same-named file in the project's gate directory is scanned; the `→` window skips comment lines; colour placeholders in python f-strings are recognised; the window of a `bad` ends at an `exit`, `return`, `continue`, `break` or a `}` at line start before the `howto`.
+- `doc-lint.sh`: zero documents checked exits 77; a `## 历史版本` inside a fence no longer hides the body after it from the scan; `~~~` fences are recognised and fence lines are no longer judged as strikethrough; the exemption words for self-reference are cut out alone instead of exempting the whole line; kb time references take only `YYYY-MM-DD` as a date; build directories are recognised by `CACHEDIR.TAG` instead of skipping every directory named `target`; warning records are checked for suffix and calendar date; 「进行」 followed by punctuation, 中, 的, 着 or 业 is not judged; 「上一条」, 「下一条」 and 「本文件」 are judged as the rule says, with everyday uses excluded.
+- `lib.sh` gains `date_on_calendar`: the dates in changelog-lint, doc-lint and warning records must exist on the calendar.
+- `rules-lint.sh`: a number range is no longer taken as a date; history pointers recognise paths in backticks and bare paths; record sections are matched on the whole heading after dropping a trailing parenthetical; item 8 is judged inside fences too; a heading word for an argument section must be followed by punctuation or whitespace.
+- `number-name-sync.sh`: inner parenthesised names and the space after a number are removed before comparing (as doc-lint does); half-width parenthesised names after a space in `.md` are recognised; without a kb it prints the reason before exiting 77.
+- `history-ordinal-keys.py`: the naming word is looked up before the number is removed; entries written as top-level list items are recognised; entries inside fences are not keyed.
+- `link-targets.py`: links with titles, angle brackets and reference-style links are recognised; `%20` is decoded first; Chinese section numerals go up to ninety-nine; a non-link 「X.md 第 N 节」 is judged too, and those whose file cannot be found are listed one by one; a colon or quote between the file name and the section number is not a pointer; zero documents exits 77.
+- `doc-lint-fix-names.py`: reads every file before changing any; does not write a file that is not UTF-8 and keeps the original line endings; a short name after a space, an emphasis mark or in half-width parentheses counts as present.
+- `code-name-lint.py`: suffixes may be uppercase; a sentence-final `.` does not join; fences remember their opening character and length; HTML comments are tracked across lines. Diff parsing is fixed together with `gate-overlap.py`: prefixes are fixed to `a/` and `b/`, `+++` is recognised only in file headers, quoted paths are unquoted, and a `git` error is reported as cannot-judge.
+- Write targets in `gate-overlap.py`: options that take a value are listed per command, and `-t <directory>` and `dd of=` are recognised (changing `.claude/root-entries` can no longer slip past confirmation).
+- `duplicate-definitions.py`: singledispatch `@f.register(int)` is not a duplicate definition; definitions with the brace on the next line or a subshell body are recognised.
+- `code-length.py`: CRLF and `\r`-only line endings are counted as lines, and the hook blocks CRLF files too.
+- `comment-only-change.py`: doctests in block doc comments with a ` * ` prefix and in `~~~` fences count as code; SAFETY comments are found case-insensitively on every comment line; changing `///` to `//!` counts as a code change; CRLF files compare normally; an unknown base exits 3. New `--test-markers`.
+- `show-me-test.sh`: test markers are judged by `comment-only-change.py --test-markers`; markers in comments and literals do not count, and `#[tokio::test(…)]`, `#[rstest]` and `#[cfg(all(test, …))]` are recognised.
+- `relay-timing-lint.py`: output read in full before relaying (`.read()`, `.splitlines()`, the result of `subprocess.run`, `wait_with_output`) is not judged; aliases, `import time as <alias>`, `time_ns` and child handles not named `child` are recognised.
+- `naming-lint.sh`: type paths inside tuple variants split across lines are not taken as enum variants; names like `a_1` are red.
+- `root-entries.py`: with a directory-only ignore pattern and the directory absent at the moment, the registered entry is not red; the hook removes snapshots older than one day when it records one.
+- `soft-links.py`: symlinks whose names are not UTF-8 are still listed; outside a git repository it does not report a pass.
+- `proc.py`: a thread id is mapped to its process before the ancestor check.
+- `script-modes.sh`: a relative scope is resolved against the current directory; `fixtures/` at the repository root is not checked.
+- `hooks-registered.sh` and `hook-registrations.py`: an unreachable repository root is an error; a command that only mentions the hook's file name, or runs a same-named file elsewhere, is not a registration; `.py` files in the hook directory whose names contain `-` or that declare `# hook-events:` are judged as hooks.
+
+Hooks:
+- When the judging script is missing, a hook exits 1 to let the call through and states why, instead of blocking every call (`require_hook_judge_script` in `claude-hook-lib.sh`).
+- The 8 hooks that only hand off to python no longer need gawk: `exec_hook_judge` moves into `claude-hook-lib.sh`, and the hook shells source only `preflight.sh` and it.
+- `courtesy-phrase.py`: when the state directory cannot be written it lets the call through instead of blocking every remaining call of the turn; the language check before calls also runs inside subagents; technical phrases such as 「理论上限」, 「类型推断」, 「验证码」 and 「路径不存在时」 are no longer taken as speculation or assertion; acknowledgements after list, quote and bold markers are recognised; a source path must be ASCII and contain a letter; more phrasings of duration estimates are recognised.
+- `package-family.py`: kana, Cyrillic and the like count as foreign text; camelCase identifiers are removed before counting.
+- `borrowed-convention.py`: everyday phrasings such as 「它报错」, 「它说明」, 「对方确认之前」 and 「用户要有」 are not taken as relaying; a borrowing sentence that itself starts with `>` does not count as quoted; a fence right after a colon counts as the original; a sentence folded over two lines is judged joined.
+- `message-target.py`: only a suffix shaped like a session number counts as a default session name; a target with `[ref]` that matches nothing on this machine is let through.
+- `unanswered-message.py`: a SendMessage rejected by a hook is not a reply; two identical messages sent one after another by the same session count as two.
+- `handback-scratch.py`: an explanation word must be in the same clause as the path, and English explanation words match whole words; quoted paths with spaces are recognised.
+- Stopped sessions: subagent messages, cross-session notices and local command output no longer count as the user coming back; a compaction summary does not wake it; a halt skill call that failed does not stop it; calling halt inside a subagent does not touch the main session's registration.
+- `session-number-title.py`: messages and notices from other sessions are not used for the session title.
+- `session-checks.py`: accepts `fork`.
+- `root-entry-guard.sh`: the header gains `PreToolUse:MultiEdit`.
+
+What a project with this package installed should know:
+- A break-switch environment variable set under `--check`, `--hook` or a normal `proc.py` subcommand exits 2; `code-length.py --hook` therefore blocks every write, so set the variable only in self-tests.
+- Files other than `.claude/rules/`, `CLAUDE.md`, agent definitions and skill bodies that rules discipline should scan are registered in `.claude/rules-lint-files`.
+- With the missed verdicts fixed, the project's gate directory and documents may turn newly red: bare `wait` that slipped through before, self-references on lines that also held an exemption word, wrong short names in half-width parentheses, and 「第 N 节」 beyond the number of sections.
 
 ## 0.0.80 — 2026-12-16
 

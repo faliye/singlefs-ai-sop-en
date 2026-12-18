@@ -1,8 +1,8 @@
-<!-- generated-from: rules/kb-discipline.md sha256:7c0ebee75b783dd440b0d864a306728342849d4b02d55cb102751a015ff2e124 -->
+<!-- generated-from: rules/kb-discipline.md sha256:c150683753581a194443551a18f727149ad3673afe5f712f3e6cd3fb657ebc79 -->
 <!-- doc-lint:rule-definition -->
 # Knowledge document discipline
 
-**Applies to**: `kb/*.md` — **things models retrieve from.** The kb is written for being pulled out one item at a time; its goal is to keep the model from making things up, and being pleasant to read is not the objective.
+**Applies to**: `kb/*.md` — **things models retrieve from.** The kb is written for being pulled out one item at a time.
 
 The kb lives in `.claude/kb/` by default; when a project moves it elsewhere, it registers the project root's `.claude/kb-directories` (one per line, relative to
 the project root, with a `#` reason; multiple lines are fine).
@@ -31,27 +31,6 @@ A fact must still hold when retrieved alone. Three kinds of reference are not wr
 
 **Not covered**: "above" and "below" pointing at a physical position ("the line below each heading"); a reference to time where this line, or a heading at any level above it, carries a date; "the next round", "this time", "last time"; entries in a history section; "this project", "this repository", "this machine".
 
-## 2. Every entry carries its source and status
-
-Source, measured or inferred, on what measurement basis. Dates go only with events: a measurement or a conclusion read elsewhere says which day it was done; a sentence that states the current state carries no date.
-
-- Numbers must carry their basis: blocks or bytes, metadata included or not, on what
-  hardware under what workload.
-- Conclusions read elsewhere carry their source and the note "not verified in this
-  project".
-- When you cite someone else's measurement, write down what it does and does not prove; whether it extrapolates to here is judged and written down by the person writing it.
-- **All historical data is reference only.** To use it in support of a new conclusion,
-  re-run it first and confirm it still holds today.
-
-## 3. Record "we do not know" explicitly
-
-Anything investigated without a conclusion, anything unverified, anything
-deliberately set aside — write it down and mark it as such.
-
-## 4. A contradiction is worse than a gap
-
-A given fact gets **exactly one** authoritative record; everywhere else links to it.
-
 ## 5. A number can serve as an index, never as a name
 
 - **Carry the name at every citation**: write it as "number (short name)", never the
@@ -66,9 +45,9 @@ does the sentence still read?
 | Form | How it is written | Where the short name comes from |
 |---|---|---|
 | Registry table | a line of its own directly above the table it governs: `<!-- doc-lint:registry name-col=2 -->` | column `name-col` of each row (`name-col` ≥ 2) |
-| Registry heading | `## D1 Data mobility —— settled`, **the dash is not optional** | after the number, before the dash |
+| Registry heading | `## D12 Example decision —— settled`, **the dash is not optional** | after the number, before the dash |
 
-A heading without the dash (`### D1 and its relation to parity`) is not a registration.
+A heading without the dash (`### D12 and its relation to the example experiment`) is not a registration.
 
 - A short name may not be empty, may not equal the number itself, may not be shared by two numbers, and its display width is capped at 48 (a Chinese, Japanese or Korean character counts 2).
 - Domain terms (`RAID5`, `SHA256`) are shaped exactly like numbers; exempt them explicitly: `<!-- doc-lint:not-numbers RAID5 SHA256 -->`.
@@ -79,14 +58,6 @@ A heading without the dash (`### D1 and its relation to parity`) is not a regist
 
 `scripts/doc-lint.sh` judges: one registration site per number, the short name is usable, the registry table is not broken, citations carry the short name and match the registration site, and an id-shaped token recurring 3 or more times with no registration.
 Lowercase numbers (`o1`), forms with a `-`, `.` or `_` in front of the number (`-D1`), citation forms other than putting the name in the link text, and whether a short name is a good name, it does not judge.
-
-## 6. Tables beat prose
-
-Whatever can be written as a table is written as a table.
-
-## 7. Do not optimise for reading order
-
-No setup, no transitions, no conclusions to round things off.
 
 ## 8. Body text states only the current state; history goes to a "Revision history" at the end
 

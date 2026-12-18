@@ -1,4 +1,4 @@
-<!-- generated-from: rules/code-discipline.md sha256:64eff5c1ed016d0ae3a9af2013ff9e8ebee68618bbf7b46e84469577ba9a20d4 -->
+<!-- generated-from: rules/code-discipline.md sha256:05b4f8dcd5dea63d6d9f6909b1d072a53aaeb222c8c747fe4843c81b27646190 -->
 <!-- doc-lint:rule-definition -->
 # Code discipline
 
@@ -64,9 +64,9 @@ e<数字>  # experiment numbers, registered in .claude/kb/experiments.md
 ```
 
 (`<数字>`, "digits", is literal syntax that the lint reads as written.)
-Once registered, the `e57` in `e57_field_authority` no longer counts as a single letter. A number in a
-name carries its short name here too (`kb-discipline.md`, item 5 "A number can serve as an index, never as a name"): write `e57_field_authority`, not a
-bare `e57`.
+Once registered, the `e12` in `e12_example_measurement` no longer counts as a single letter. A number in a
+name carries its short name here too (`kb-discipline.md`, item 5 "A number can serve as an index, never as a name"): write `e12_example_measurement`, not a
+bare `e12`.
 
 ### Where meaning lives: comment < name < type
 
@@ -219,13 +219,14 @@ go to review; not recognised is not the same as passed.
 Method names and associated types in a trait implementation, and declarations in an `extern` block, are
 named from outside and are not checked.
 
-Two configuration files on the project side, one entry per line, the reason after `#` — the reason may
+Three configuration files on the project side, one entry per line, the reason after `#` — the reason may
 not be omitted:
 
 | File | What it governs |
 |---|---|
 | `.claude/abbreviations` | registered domain abbreviations; format in "The abbreviation registry" |
 | `.claude/naming-lint-exclude` | directories or single `.rs` files not scanned, with the reason for excluding each; an entry pointing at a path that does not exist, or that excludes no `.rs` at all, is red. When sweeping old code, list the files not yet fixed one by one and delete a line as each is fixed: the exclusion only shrinks, and new files are checked |
+| `.claude/naming-sweep-exclude` | paths not yet swept when the naming discipline is rolled out (scripts and documents other than `.rs` are accepted too), with the reason for not changing each yet; it only records debt, does not change what is scanned, and is listed entry by entry. An invalid path, a path that does not exist, or a missing reason is red; delete a line as each file is fixed |
 
 Other names fixed from outside (field names of an external format and the like): write
 `// naming-lint:external <why this name is not ours to decide>` on that line.

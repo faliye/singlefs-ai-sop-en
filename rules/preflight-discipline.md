@@ -1,4 +1,4 @@
-<!-- generated-from: rules/preflight-discipline.md sha256:e54fc6e5967e267e543072cb98e0d6f22a7871711c54a3e775d665eb72a278de -->
+<!-- generated-from: rules/preflight-discipline.md sha256:86658d4a59db69bd6426e14be0af9e55b168ef7ea3379df8b901c6ff9954be52 -->
 <!-- doc-lint:rule-definition -->
 # Admission and run conditions: decide whether it may run, then run it
 
@@ -34,7 +34,7 @@ In the comment block at the head of the file (after `#!`, before the first line 
 | Form | Condition met when |
 |---|---|
 | `admission: always <reason>` | Every call is meaningful. The reason says why, for example that it judges the whole repository as it stands now |
-| `admission: inputs-changed <path…> [env:<variable>…] [tool:<executable>…] [arguments]` | The script itself or a listed input has changed since the last successful run. Paths are relative to the repository root, or to the script's directory when they start with `./` or `../`; `env:<variable>` and `arguments` count an environment variable and this call's arguments as inputs; `tool:<executable>` counts the real path it resolves to on `PATH` and the standard output of its `--version` as inputs, and being absent from `PATH` is one of its values. Each line lists at least one path; several such lines are merged into one set of inputs |
+| `admission: inputs-changed <path…> [env:<variable>…] [tool:<executable>…] [arguments]` | The script itself or a listed input has changed since the last successful run. Paths are relative to the repository root, or to the script's directory when they start with `./` or `../`; `env:<variable>` and `arguments` count an environment variable and this call's arguments as inputs; `tool:<executable>` counts the real path it resolves to on `PATH` and the standard output of its `--version` as inputs, and being absent from `PATH` is one of its values. Each line lists at least one path; several such lines are merged into one set of inputs. Files under a listed path that `.gitignore` ignores count as inputs too; bytecode caches (`__pycache__`, `.pyc`) and directories carrying `CACHEDIR.TAG` do not |
 | `admission: check <command> :: <what to do if not met>` | The command exits 0 |
 | `run-condition: none <reason>` | No requirement on the environment |
 | `run-condition: command <executable…>` | All of them are on `PATH` |
@@ -60,7 +60,7 @@ What is recorded is the fingerprint judged at the start; nothing is recorded if 
 
 ## When a condition is not met
 
-- Without `--force`: print each unmet condition with its remedy, exit with code 78, and do nothing else. Without `python3` the conditions cannot be judged, and that is treated as unmet too. Exit code 78 is used for this refusal only.
+- Without `--force`: print each unmet condition with its remedy, exit with code 78, and do nothing else. Without `python3` the conditions cannot be judged, and that is treated as unmet too; a header with only `admission: always` and `run-condition: none` has no condition to judge and runs as usual. Exit code 78 is used for this refusal only.
 - With `--force`: run anyway, print each unmet condition, and set `PREFLIGHT_FORCED` to their summary.
   A script that writes an artifact writes `PREFLIGHT_FORCED` into it; whoever cites that artifact says it was a forced run.
 - Malformed conditions (an unrecognised form, a reason too short) cannot be judged: the script exits 1, and the gate records that stage as failed.

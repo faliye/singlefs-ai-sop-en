@@ -1,4 +1,4 @@
-<!-- generated-from: rules/pushback-discipline.md sha256:9a17b7700cbb21f8fca1547b92c6570b696711f4561542f518561997e9e9acf7 -->
+<!-- generated-from: rules/pushback-discipline.md sha256:b780016cba1341de5e8a683bff75e5862f280617bf28472d92cda684f77275b0 -->
 <!-- doc-lint:rule-definition -->
 # Warning records
 
@@ -20,7 +20,7 @@ section per warning, all four items present:
 **Outcome**: <they restated it, done as asked / plan changed / withdrawn>
 ```
 
-**Everywhere else links here and copies nothing** (`kb-discipline.md` item 4 "A contradiction is worse than a gap"). The decision in
+**Everywhere else links here and copies nothing**. The decision in
 `kb/decisions.md` needs one line — "there was a warning, see `.claude/warnings/2026-09-06.md`" —
 and no copy of the body.
 
@@ -29,8 +29,9 @@ Write it as a neutral fact, not as "I told you so".
 
 ## Which half the gate handles
 
-`scripts/doc-lint.sh` checks that files under
-`.claude/warnings/` are named `YYYY-MM-DD.md` and that every `##` section carries all four
+`scripts/doc-lint.sh` checks that every file under
+`.claude/warnings/` (except placeholder files whose names start with a dot) is named `YYYY-MM-DD.md`,
+that the date exists on the calendar, and that every `##` section carries all four
 items.
 
 It cannot see "nothing was written at all".
